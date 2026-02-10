@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Club Player Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-section {
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .form-section h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #f56565 0%, #c53030 100%);
+        }
+
+        .btn-update {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+        }
+
+        .players-table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .players-table thead {
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+            color: white;
+        }
+
+        .players-table th,
+        .players-table td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        .players-table th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 0.5px;
+        }
+
+        .players-table tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+            transition: background 0.3s;
+        }
+
+        .players-table tbody tr:hover {
+            background: #f7fafc;
+        }
+
+        .players-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-buttons button {
+            padding: 8px 15px;
+            font-size: 0.9em;
+            margin: 0;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status-message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 2px solid #9ae6b4;
+        }
+
+        .status-message.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 2px solid #fc8181;
+        }
+
+        .status-message.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .config-note {
+            background: #fef5e7;
+            border: 2px solid #f9e79f;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #7d6608;
+        }
+
+        .config-note strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>⚽ Sports Club Manager</h1>
+        <p>Manage players, teams, and sports with ease</p>
+    </header>
+
+    <div class="content">
+        <div class="config-note">
+            <strong>⚠️ Configuration Required</strong>
+            Update the API_BASE_URL below to match your Spring Boot server address (default: http://localhost:8080)
+        </div>
+
+        <div id="statusMessage" class="status-message"></div>
+
+        <!-- Add Player Form -->
+        <div class="form-section">
+            <h2>➕ Add New Player</h2>
+            <form id="addPlayerForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="playerName">Player Name</label>
+                        <input type="text" id="playerName" name="name" required placeholder="Enter player name">
+                    </div>
+                    <div class="form-group">
+                        <label for="playerAge">Age</label>
+                        <input type="number" id="playerAge" name="age" required placeholder="Enter age" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="playerSport">Sport</label>
+                        <input type="text" id="playerSport" name="sport" required placeholder="e.g., Football, Basketball">
+                    </div>
+                </div>
+                <button type="submit">Add Player</button>
+            </form>
+        </div>
+
+        <!-- Update Player Form -->
+        <div class="form-section">
+            <h2>✏️ Update Player</h2>
+            <form id="updatePlayerForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="updatePlayerId">Player ID</label>
+                        <input type="number" id="updatePlayerId" required placeholder="Enter player ID" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="updatePlayerName">New Name (optional)</label>
+                        <input type="text" id="updatePlayerName" placeholder="Leave blank to keep current">
+                    </div>
+                    <div class="form-group">
+                        <label for="updatePlayerAge">New Age (optional)</label>
+                        <input type="number" id="updatePlayerAge" placeholder="Leave blank to keep current" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="updatePlayerSport">New Sport (optional)</label>
+                        <input type="text" id="updatePlayerSport" placeholder="Leave blank to keep current">
+                    </div>
+                </div>
+                <button type="submit" class="btn-update">Update Player</button>
+            </form>
+        </div>
+
+        <!-- Delete Player Form -->
+        <div class="form-section">
+            <h2>🗑️ Delete Player</h2>
+            <form id="deletePlayerForm">
+                <div class="form-group">
+                    <label for="deletePlayerId">Player ID</label>
+                    <input type="number" id="deletePlayerId" required placeholder="Enter player ID to delete" min="1">
+                </div>
+                <button type="submit" class="btn-delete">Delete Player</button>
+            </form>
+        </div>
+
+        <!-- Players List -->
+        <div class="form-section">
+            <h2>📋 All Players</h2>
+            <button onclick="loadPlayers()" class="btn-secondary">Refresh List</button>
+            <div id="playersTableContainer">
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    <p>Click "Refresh List" to load players</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Configuration - Update this to match your Spring Boot server
+    const API_BASE_URL = 'http://localhost:8080';
+
+    // Show status message
+    function showMessage(message, type) {
+        const messageEl = document.getElementById('statusMessage');
+        messageEl.textContent = message;
+        messageEl.className = `status-message ${type} show`;
+        setTimeout(() => {
+            messageEl.classList.remove('show');
+        }, 5000);
+    }
+
+    // Load all players
+    async function loadPlayers() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/players`);
+            if (!response.ok) throw new Error('Failed to load players');
+
+            const players = await response.json();
+            displayPlayers(players);
+            showMessage('Players loaded successfully!', 'success');
+        } catch (error) {
+            showMessage(`Error loading players: ${error.message}`, 'error');
+            console.error('Error:', error);
+        }
+    }
+
+    // Display players in table
+    function displayPlayers(players) {
+        const container = document.getElementById('playersTableContainer');
+
+        if (players.length === 0) {
+            container.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                        </svg>
+                        <p>No players found. Add your first player above!</p>
+                    </div>
+                `;
+            return;
+        }
+
+        const tableHTML = `
+                <table class="players-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Sport</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${players.map(player => `
+                            <tr>
+                                <td>${player.id || 'N/A'}</td>
+                                <td>${player.name}</td>
+                                <td>${player.age}</td>
+                                <td>${player.sport}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-update" onclick="fillUpdateForm(${player.id || 0}, '${player.name}', ${player.age}, '${player.sport}')">Edit</button>
+                                        <button class="btn-delete" onclick="deletePlayerById(${player.id || 0})">Delete</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+
+        container.innerHTML = tableHTML;
+    }
+
+    // Add player
+    document.getElementById('addPlayerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(e.target);
+        const player = {
+            name: formData.get('name'),
+            age: parseInt(formData.get('age')),
+            sport: formData.get('sport')
+        };
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/players`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(player)
+            });
+
+            if (!response.ok) throw new Error('Failed to add player');
+
+            const playerId = await response.json();
+            showMessage(`Player added successfully with ID: ${playerId}`, 'success');
+            e.target.reset();
+            loadPlayers();
+        } catch (error) {
+            showMessage(`Error adding player: ${error.message}`, 'error');
+            console.error('Error:', error);
+        }
+    });
+
+    // Update player
+    document.getElementById('updatePlayerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const id = document.getElementById('updatePlayerId').value;
+        const name = document.getElementById('updatePlayerName').value;
+        const age = document.getElementById('updatePlayerAge').value;
+        const sport = document.getElementById('updatePlayerSport').value;
+
+        const updateData = {};
+        if (name) updateData.name = name;
+        if (age) updateData.age = parseInt(age);
+        if (sport) updateData.sport = sport;
+
+        if (Object.keys(updateData).length === 0) {
+            showMessage('Please provide at least one field to update', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/players/${id}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(updateData)
+            });
+
+            if (!response.ok) throw new Error('Failed to update player');
+
+            showMessage('Player updated successfully!', 'success');
+            e.target.reset();
+            loadPlayers();
+        } catch (error) {
+            showMessage(`Error updating player: ${error.message}`, 'error');
+            console.error('Error:', error);
+        }
+    });
+
+    // Delete player
+    document.getElementById('deletePlayerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const id = document.getElementById('deletePlayerId').value;
+
+        if (!confirm(`Are you sure you want to delete player with ID ${id}?`)) {
+            return;
+        }
+
+        await deletePlayerById(id);
+        e.target.reset();
+    });
+
+    // Delete player by ID (reusable function)
+    async function deletePlayerById(id) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/players/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (!response.ok) throw new Error('Failed to delete player');
+
+            showMessage('Player deleted successfully!', 'success');
+            loadPlayers();
+        } catch (error) {
+            showMessage(`Error deleting player: ${error.message}`, 'error');
+            console.error('Error:', error);
+        }
+    }
+
+    // Fill update form with player data
+    function fillUpdateForm(id, name, age, sport) {
+        document.getElementById('updatePlayerId').value = id;
+        document.getElementById('updatePlayerName').value = name;
+        document.getElementById('updatePlayerAge').value = age;
+        document.getElementById('updatePlayerSport').value = sport;
+
+        // Scroll to update form
+        document.getElementById('updatePlayerForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Load players on page load
+    window.addEventListener('load', () => {
+        console.log('Sports Club Manager loaded. Make sure your Spring Boot server is running on ' + API_BASE_URL);
+    });
+</script>
+</body>
+</html>
